@@ -5,7 +5,8 @@ import QtQuick
 PillButton {
     required property var app
     required property string page
-    visible: app.shell.about(page).id !== undefined
+    property bool needed: true
+    visible: needed && app.shell.about(page).id !== undefined
     glyph: "tune"
     onClicked: { app.open(page); app.shell.enter(); }
 }

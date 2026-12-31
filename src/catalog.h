@@ -51,7 +51,9 @@ public:
 
     static QString platform(); // from the environment, for a program without a screen
     static QString fold(const QString &text); // without accents and capitals
-    static const QString Quick, Displays, Power, Other;
+    static bool hasTablet(); // a graphics tablet is connected, as udev knows; for a program without a screen
+    static const QString Quick, Wifi, Bluetooth, Displays, Power, Keyboard, Mouse, Tablet, Other;
+    static QString devices; // where udev keeps that, for the tests
 
 private:
     void readGroups();

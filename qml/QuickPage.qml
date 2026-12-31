@@ -12,7 +12,7 @@ Item {
 
     readonly property var everyday: {
         app.shell.groups; // again when a module says it is of use
-        return ["kcm_pulseaudio", "kcm_networkmanagement", "kcm_bluetooth", "kcm_keyboard", "kcm_notifications", "kcm_users", "kcm_updates", "kcm_componentchooser", "kcm_printer_manager"].map(id => app.shell.about(id)).filter(p => p.useful);
+        return ["kcm_pulseaudio", "kcm_notifications", "kcm_users", "kcm_updates", "kcm_componentchooser", "kcm_printer_manager", "kcm_regionandlang", "kcm_clock"].map(id => app.shell.about(id)).filter(p => p.useful);
     }
 
     component Mode: Rectangle { // light or dark, as a small window

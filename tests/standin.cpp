@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The invented laptop of fakes.h as a program, for a look at the page with the real module of Plasma. Not a test, and never on
+// The invented laptop of fakes.h and nearby.h as a program, for a look at the pages with the real modules of Plasma. Not a test, and never on
 // the system bus of the computer: it wants WALDRICH_SANDBOX and a bus somewhere else. "standin desktop" has no battery and no lid.
 #include "fakes.h"
+#include "nearby.h"
 
 #include <QCoreApplication>
 #include <QTextStream>
@@ -41,6 +42,16 @@ int main(int argc, char **argv)
         return 1;
     if (!system.power.lid)
         system.power.devices.clear();
+    Nearby::System around;
+    around.byItself = true;
+    around.prop(Nearby::nm("ap3"), Nearby::Nm + QStringLiteral(".AccessPoint"))[QStringLiteral("Ssid")] = QByteArray("Café Azul");
+    Nearby::Input input;
+    // its KWin has a name of its own, the real one of the session is there too: SWEEP_KWIN of sweep.cpp
+    if (!around.start() || !input.start(QStringLiteral("lu.waldrich.StandIn.KWin")))
+        return 1;
+    around.state(around.begin(Nearby::nm("s/home"), Nearby::nm("wifi")), 2);
+    if (qEnvironmentVariableIsSet("STANDIN_PASSKEY"))
+        around.question = QStringLiteral("show");
     QTextStream(stdout) << "ready" << Qt::endl;
     return QCoreApplication::exec();
 }

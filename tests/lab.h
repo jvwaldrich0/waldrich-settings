@@ -51,5 +51,13 @@ struct Lab {
         group("round", "around", "Round", 1);
         group("around", "round", "Around", 1);
     }
+    // The bus of the test is the one of the system too: nothing gets to the real one
+    static void systemBus()
+    {
+        const QByteArray bus = qgetenv("DBUS_SESSION_BUS_ADDRESS");
+        if (bus.isEmpty() || bus.contains("/run/user"))
+            qFatal("the tests want a bus of their own");
+        qputenv("DBUS_SYSTEM_BUS_ADDRESS", bus);
+    }
     static void onlyFakes() { QCoreApplication::setLibraryPaths({QStringLiteral(FAKES)}); }
 };

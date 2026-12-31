@@ -14,7 +14,9 @@
 
 using namespace Qt::StringLiterals;
 
-const QString Catalog::Quick = u"quick"_s, Catalog::Displays = u"displays"_s, Catalog::Power = u"power"_s, Catalog::Other = u"other"_s;
+const QString Catalog::Quick = u"quick"_s, Catalog::Wifi = u"wifi"_s, Catalog::Bluetooth = u"bluetooth"_s, Catalog::Displays = u"displays"_s, Catalog::Power = u"power"_s, Catalog::Keyboard = u"keyboard"_s, Catalog::Mouse = u"mouse"_s, Catalog::Tablet = u"tablet"_s, Catalog::Other = u"other"_s;
+
+QString Catalog::devices = u"/run/udev/data"_s;
 
 namespace
 {
@@ -64,13 +66,29 @@ QString Catalog::platform()
     return type == "wayland"_L1 || qEnvironmentVariableIsSet("WAYLAND_DISPLAY") || !qEnvironmentVariableIsSet("DISPLAY") ? u"wayland"_s : u"xcb"_s;
 }
 
+bool Catalog::hasTablet()
+{
+    const QDir dir(devices);
+    const QStringList files = dir.entryList({u"c13:*"_s}, QDir::Files); // input devices
+    return std::ranges::any_of(files, [&](const QString &name) {
+        QFile file(dir.filePath(name));
+        return file.open(QIODevice::ReadOnly) && file.readAll().contains("\nE:ID_INPUT_TABLET=1\n");
+    });
+}
+
 Catalog::Catalog(const QString &platform)
 {
     Page quick{.id = Quick, .name = tr("Quick"), .about = tr("Light and dark, accent color, wallpaper, bar and dock"), .icon = u"lu.waldrich.Settings"_s, .group = {}, .weight = 0};
     // in front, for every day; the modules with everything stay in their group
-    const Page displays{.id = Displays, .name = tr("Displays"), .about = tr("Arrange the screens, resolution, scale, rotation, night light"), .icon = u"preferences-desktop-display-randr"_s, .group = {}, .weight = 0};
-    const Page power{.id = Power, .name = tr("Power"), .about = tr("Power profile, screen off, sleep, lid, battery"), .icon = u"preferences-system-power-management"_s, .group = {}, .weight = 0};
-    m_pages << quick << displays << power;
+    const auto front = [this](const QString &id, const QString &name, const QString &about, const QString &icon) { m_pages << Page{.id = id, .name = name, .about = about, .icon = icon, .group = {}, .weight = 0}; };
+    m_pages << quick;
+    front(Wifi, tr("Wi-Fi & Network"), tr("Networks nearby, sharing one with a QR code, the cable"), u"network-wireless"_s);
+    front(Bluetooth, tr("Bluetooth"), tr("Headphones, keyboards and more without a cable"), u"preferences-system-bluetooth"_s);
+    front(Displays, tr("Displays"), tr("Arrange the screens, resolution, scale, rotation, night light"), u"preferences-desktop-display-randr"_s);
+    front(Power, tr("Power"), tr("Power profile, screen off, sleep, lid, battery"), u"preferences-system-power-management"_s);
+    front(Keyboard, tr("Keyboard"), tr("Layouts, repeating, Num Lock, input methods"), u"input-keyboard"_s);
+    front(Mouse, tr("Mouse & Touchpad"), tr("Speed, scrolling, left-handed, tapping"), u"input-mouse"_s);
+    front(Tablet, tr("Graphics Tablet"), tr("The part that is used, pressure of the pen, buttons"), u"input-tablet"_s);
     readGroups();
     readModules(platform);
     for (Page &page : m_pages) {
