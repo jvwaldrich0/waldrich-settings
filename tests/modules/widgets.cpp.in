@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// An invented module made of widgets, @MODULE@
+#include <KCModule>
+#include <KPluginFactory>
+#include <QCheckBox>
+#include <QSettings>
+#include <QTimer>
+#include <QVBoxLayout>
+
+@EXTRA@
+
+class Fake : public KCModule
+{
+    Q_OBJECT
+
+public:
+    Fake(QObject *parent, const KPluginMetaData &data)
+        : KCModule(parent, data)
+        , m_box(new QCheckBox(QStringLiteral("Works"), widget()))
+    {
+        (new QVBoxLayout(widget()))->addWidget(m_box);
+        connect(m_box, &QCheckBox::toggled, this, [this](bool on) { setNeedsSave(on != QSettings().value(QStringLiteral("works")).toBool()); setRepresentsDefaults(!on); });
+    }
+    void load() override
+    {
+        m_box->setChecked(QSettings().value(QStringLiteral("works")).toBool());
+        setNeedsSave(true); // as some real ones do, without a reason
+        QTimer::singleShot(100, this, [this] { setNeedsSave(true); });
+    }
+    void save() override
+    {
+        if (qEnvironmentVariableIsSet("FAKE_REFUSES")) // the password was wrong
+            return;
+        QSettings().setValue(QStringLiteral("works"), m_box->isChecked());
+        setNeedsSave(false);
+    }
+    void defaults() override { m_box->setChecked(false); }
+
+private:
+    QCheckBox *const m_box;
+};
+
+K_PLUGIN_CLASS_WITH_JSON(Fake, "@MODULE@.json")
+
+#include "@MODULE@.moc"

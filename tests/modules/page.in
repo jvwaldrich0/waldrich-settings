@@ -1,0 +1,12 @@
+import QtQuick
+import org.kde.kcmutils as KCM
+
+KCM.SimpleKCM {
+    objectName: "fake page"
+    TextInput {
+        objectName: "fake field"
+        activeFocusOnTab: true
+        text: "x"
+        onTextEdited: kcm.change()
+    }
+}
