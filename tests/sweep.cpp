@@ -2,7 +2,9 @@
 // Opens every module of Plasma there is in the real window, one after the other, and says how that went. Nothing is
 // changed or applied. It isn't one of the tests, because it depends on what is installed. In a session of its own:
 //   WALDRICH_SANDBOX=1 sweep FOLDER [page...]     pictures go to FOLDER; without a page, all modules
-// SWEEP_SCREENS is a program that stands in for the one that knows the screens, SWEEP_SIZE the size of the window.
+// SWEEP_SCREENS is a program that stands in for the one that knows the screens, SWEEP_SIZE the size of the window,
+// SWEEP_KWIN a D-Bus name that stands in for the input devices of KWin, SWEEP_TEXTS a language (.qm).
+#include "pointers.h"
 #include "screens.h"
 #include "shell.h"
 
@@ -12,6 +14,7 @@
 #include <QElapsedTimer>
 #include <QQuickStyle>
 #include <QTest>
+#include <QTranslator>
 #include <cstdio>
 
 static QStringList said;
@@ -32,6 +35,11 @@ int main(int argc, char *argv[])
     const QDir out(app.arguments().at(1));
     const QStringList only = app.arguments().sliced(2);
     Screens::program = qEnvironmentVariable("SWEEP_SCREENS");
+    if (qEnvironmentVariableIsSet("SWEEP_KWIN"))
+        Pointers::service = qEnvironmentVariable("SWEEP_KWIN");
+    QTranslator texts;
+    if (texts.load(qEnvironmentVariable("SWEEP_TEXTS")))
+        app.installTranslator(&texts);
     Shell shell({});
     if (const QStringList size = qEnvironmentVariable("SWEEP_SIZE").split(u'x'); size.size() == 2)
         shell.resize(size[0].toInt(), size[1].toInt());

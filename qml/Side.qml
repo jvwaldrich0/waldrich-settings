@@ -9,7 +9,7 @@ Item {
     readonly property bool searching: search.trim() !== ""
     readonly property var found: searching ? app.shell.find(search) : []
     readonly property var groups: app.shell.groups
-    readonly property var front: ["quick", "displays", "power"].map(id => app.shell.about(id))
+    readonly property var front: { app.shell.groups; return ["quick", "wifi", "bluetooth", "displays", "power", "keyboard", "mouse", "tablet"].map(id => app.shell.about(id)).filter(p => p.useful); }
     readonly property var rows: searching ? found : [...front, { title: qsTr("Advanced") }, ...groups]
     readonly property string here: app.info.root || app.info.id
 

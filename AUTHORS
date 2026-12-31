@@ -2,6 +2,7 @@ Joao V. Waldrich <contact@waldrich.lu>
 
 The pages under Advanced are modules of KDE Plasma and of other programs. They belong to their authors, are loaded from where they are installed with KCMUtils (KDE, LGPL-2.0-or-later), and nothing of them is copied here.
 Reading the look of Waldrich (src/look.h, src/look.cpp) comes from Waldrich Island (MIT, see LICENSES/waldrich-island.txt).
+Talking to NetworkManager and BlueZ (src/network.h, src/network.cpp, src/bluetooth.h, src/bluetooth.cpp) comes from there too.
 Glyphs from Material Symbols, by Google (Apache-2.0, see LICENSES/material-symbols.txt)
 
 What it does was compared with System Settings (KDE). No code of it is here.

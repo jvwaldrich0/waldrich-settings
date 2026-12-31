@@ -13,6 +13,10 @@
 
 using namespace Qt::StringLiterals;
 
+class Bluetooth;
+class Keyboard;
+class Network;
+class Pointers;
 class Power;
 class Quick;
 class Screens;
@@ -47,10 +51,13 @@ public:
     QUrl asking() const { return m_asking ? QUrl(u"image://shot/"_s + QString::number(m_shots)) : QUrl(); }
     QString askingName() const;
     void cover(bool covered);
-    const QImage &shot() const { return m_shot; }
     QQuickWidget *face() const { return m_face; }
     Screens *screens() const { return m_screens; }
     Power *power() const { return m_power; }
+    Network *network() const { return m_network; }
+    Bluetooth *bluetooth() const { return m_bluetooth; }
+    Keyboard *keyboard() const { return m_keyboard; }
+    Pointers *pointers() const { return m_pointers; }
 
     Q_INVOKABLE void open(const QString &page); // asks first when there are changes
     Q_INVOKABLE void answer(const QString &what); // "apply", "discard" or "stay"
@@ -77,6 +84,7 @@ Q_SIGNALS:
     void askingChanged();
     void coveredChanged();
     void searchAsked(); // Ctrl+F
+    void moreAsked(const QString &page); // what somebody wants is in this module of Plasma
     void sideAsked(); // the keyboard goes back to the list
     void failed(const QString &text);
 
@@ -115,4 +123,8 @@ private:
     Quick *m_quick;
     Screens *m_screens;
     Power *m_power;
+    Network *m_network;
+    Bluetooth *m_bluetooth;
+    Keyboard *m_keyboard;
+    Pointers *m_pointers;
 };

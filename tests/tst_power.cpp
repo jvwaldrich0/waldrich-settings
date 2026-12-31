@@ -141,7 +141,7 @@ private Q_SLOTS:
 int main(int argc, char *argv[])
 {
     const Lab lab;
-    qputenv("DBUS_SYSTEM_BUS_ADDRESS", qgetenv("DBUS_SESSION_BUS_ADDRESS")); // the one of the test
+    Lab::systemBus();
     QApplication app(argc, argv);
     app.setApplicationName(u"tst_power"_s);
     Lab::onlyFakes();

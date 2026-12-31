@@ -19,6 +19,8 @@ QList<Found> Finder::match(const QString &words, int most) const
     for (const Hit &hit : hits) {
         if (hit.score < 50 || out.size() == most) // what is only in a description is for the window
             break;
+        if (hit.page->id == Catalog::Tablet && !Catalog::hasTablet())
+            continue;
         const QString path = m_catalog.path(*hit.page);
         out << Found{.id = hit.page->id, .title = hit.page->name, .subtitle = path.isEmpty() ? hit.page->about : path, .close = Catalog::fold(hit.page->name).startsWith(Catalog::fold(words))};
     }

@@ -11,6 +11,21 @@ static constexpr struct {
     {u"quick", u"theme,appearance,dark mode,light mode,night,accent,color,background,wallpaper,bar,dock,island,panel,taskbar,waldrich,"
                "rápido,tema,aparência,modo escuro,modo claro,cor de destaque,cores,papel de parede,plano de fundo,barra,doca,ilha,painel,"
                "apariencia,modo oscuro,color de acento,colores,fondo de pantalla,isla,muelle"},
+    {u"wifi", u"wi-fi,wifi,network,internet,wireless,cable,ethernet,lan,password of the wifi,wifi password,share wifi,qr code,hotspot,"
+              "rede,rede sem fio,internet,cabo,cabo de rede,senha do wifi,compartilhar wifi,código qr,conexão,"
+              "red,red inalámbrica,cable,contraseña del wifi,compartir wifi,código qr,conexión"},
+    {u"bluetooth", u"bluetooth,headphones,headset,earbuds,wireless mouse,wireless keyboard,pair,"
+                   "fone,fone de ouvido,fone sem fio,caixa de som,parear,emparelhar,dispositivos sem fio,"
+                   "auriculares,cascos,altavoz,emparejar,vincular,dispositivos inalámbricos"},
+    {u"keyboard", u"keyboard,layout,accents,key repeat,num lock,input method,chinese,japanese,korean,fcitx,ibus,"
+                  "teclado,layout do teclado,acentos,abnt2,cedilha,repetição,método de entrada,chinês,japonês,coreano,idioma do teclado,"
+                  "distribución del teclado,eñe,repetición,método de entrada,chino,japonés"},
+    {u"mouse", u"mouse,touchpad,trackpad,pointer speed,scroll,scrolling,natural scrolling,left handed,tap to click,right click,"
+               "rato,velocidade do mouse,rolagem,rolar,canhoto,toque,clique,clique direito,botão direito,"
+               "ratón,panel táctil,velocidad del ratón,desplazamiento,zurdo,clic,clic derecho,tocar para hacer clic"},
+    {u"tablet", u"graphics tablet,drawing tablet,pen,stylus,wacom,xp-pen,huion,pressure,"
+                "mesa digitalizadora,mesa gráfica,caneta,pressão,"
+                "tableta gráfica,lápiz,presión"},
     {u"displays", u"display,screen,screens,monitor,monitors,external monitor,second screen,projector,tv,resolution,scale,refresh rate,hertz,rotate,mirror,main screen,hdr,vrr,color profile,icc,night light,blue light,"
                   "tela,telas,monitor externo,segunda tela,projetor,resolução,escala,taxa de atualização,girar a tela,espelhar,tela principal,perfil de cor,luz noturna,luz azul,"
                   "pantalla,pantallas,segunda pantalla,proyector,resolución,frecuencia,girar la pantalla,duplicar la pantalla,pantalla principal,perfil de color,luz nocturna"},

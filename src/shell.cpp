@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "shell.h"
+#include "bluetooth.h"
 #include "icons.h"
+#include "keyboard.h"
 #include "launch.h"
+#include "network.h"
+#include "pointers.h"
 #include "power.h"
 #include "quick.h"
 #include "screens.h"
@@ -23,20 +27,21 @@ namespace
 class Shots : public QQuickImageProvider
 {
 public:
-    explicit Shots(const Shell *shell)
+    explicit Shots(const std::function<QImage()> &now)
         : QQuickImageProvider(QQuickImageProvider::Image)
-        , m_shell(shell)
+        , m_now(now)
     {
     }
     QImage requestImage(const QString &, QSize *size, const QSize &) override
     {
+        const QImage now = m_now();
         if (size)
-            *size = m_shell->shot().size();
-        return m_shell->shot();
+            *size = now.size();
+        return now;
     }
 
 private:
-    const Shell *const m_shell;
+    const std::function<QImage()> m_now;
 };
 }
 
@@ -50,6 +55,10 @@ Shell::Shell(const QString &page, QWidget *parent)
     , m_quick(new Quick(this))
     , m_screens(new Screens(this))
     , m_power(new Power(this))
+    , m_network(new Network(this))
+    , m_bluetooth(new Bluetooth(this))
+    , m_keyboard(new Keyboard(this))
+    , m_pointers(new Pointers(this))
 {
     setAttribute(Qt::WA_TranslucentBackground);
     const QSize room = screen()->availableSize();
@@ -66,11 +75,27 @@ Shell::Shell(const QString &page, QWidget *parent)
     m_face->setResizeMode(QQuickWidget::SizeRootObjectToView);
     m_face->engine()->addImageProvider(u"theme"_s, new Icons);
     m_face->engine()->addImageProvider(u"small"_s, new Thumbnails);
-    m_face->engine()->addImageProvider(u"shot"_s, new Shots(this));
-    m_face->setInitialProperties({{u"shell"_s, QVariant::fromValue(this)}, {u"quick"_s, QVariant::fromValue(m_quick)}, {u"screens"_s, QVariant::fromValue(m_screens)}, {u"power"_s, QVariant::fromValue(m_power)}});
+    m_face->engine()->addImageProvider(u"code"_s, new Shots([this] { return m_network->code(); }));
+    m_face->engine()->addImageProvider(u"shot"_s, new Shots([this] { return m_shot; }));
+    m_face->setInitialProperties({{u"shell"_s, QVariant::fromValue(this)}, {u"quick"_s, QVariant::fromValue(m_quick)}, {u"screens"_s, QVariant::fromValue(m_screens)}, {u"power"_s, QVariant::fromValue(m_power)},
+        {u"network"_s, QVariant::fromValue(m_network)}, {u"bluetooth"_s, QVariant::fromValue(m_bluetooth)}, {u"keyboard"_s, QVariant::fromValue(m_keyboard)}, {u"pointers"_s, QVariant::fromValue(m_pointers)}});
     connect(m_quick, &Quick::failed, this, &Shell::failed);
     connect(m_screens, &Screens::failed, this, &Shell::failed);
     connect(m_power, &Power::failed, this, &Shell::failed);
+    connect(m_network, &Network::failed, this, &Shell::failed);
+    connect(m_network, &Network::needsMore, this, [this] { Q_EMIT moreAsked(u"kcm_networkmanagement"_s); });
+    connect(m_bluetooth, &Bluetooth::failed, this, &Shell::failed);
+    connect(m_pointers, &Pointers::failed, this, &Shell::failed);
+    // the page of the tablet is there while one is connected
+    m_useless << Catalog::Tablet;
+    connect(m_pointers, &Pointers::changed, this, [this] {
+        const bool none = m_pointers->tablets().isEmpty();
+        if (none == m_useless.contains(Catalog::Tablet))
+            return;
+        none ? void(m_useless.insert(Catalog::Tablet)) : void(m_useless.remove(Catalog::Tablet));
+        Q_EMIT pagesChanged();
+    });
+    m_pointers->refresh();
     // the page is left once the new screens are confirmed; when they go back, it stays
     connect(m_screens, &Screens::settled, this, [this](bool kept) {
         if (const QString next = std::exchange(m_next, {}); kept && !next.isEmpty())
@@ -327,6 +352,9 @@ void Shell::arrive()
 {
     if (m_page == Catalog::Displays)
         m_screens->watch(true);
+    m_network->watch(m_page == Catalog::Wifi);
+    m_bluetooth->watch(m_page == Catalog::Bluetooth);
+    m_keyboard->watch(m_page == Catalog::Keyboard);
     if (m_page != Catalog::Power)
         return;
     // like a module: the page is there before
@@ -344,6 +372,9 @@ void Shell::leave()
 {
     m_screens->watch(false);
     m_power->rest();
+    m_network->watch(false);
+    m_bluetooth->watch(false);
+    m_keyboard->watch(false);
 }
 
 bool Shell::pending() const

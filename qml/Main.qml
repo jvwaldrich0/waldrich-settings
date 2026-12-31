@@ -7,7 +7,11 @@ Item {
     required property var quick // Quick
     required property var screens // Screens
     required property var power // Power
-    readonly property bool covered: asking || confirm.open || picker.open // something lies over the pages
+    required property var network // Network
+    required property var bluetooth // Bluetooth
+    required property var keyboard // Keyboard
+    required property var pointers // Pointers
+    readonly property bool covered: asking || confirm.open || picker.open || password.open || share.open || pair.open || question.open // something lies over the pages
     readonly property var info: shell.info
     readonly property bool compact: width < Theme.px(720) // the list, or the page
     property bool listed: true // in the compact one: which of the two
@@ -24,17 +28,21 @@ Item {
         shell.open(id);
     }
     // A list to choose from, below the button that opens it
-    function choose(button, items, current, done) {
+    function choose(button, items, current, done, middle) {
         const at = button.mapToItem(root, 0, button.height + 4);
         picker.from = button;
-        picker.show(items, current, done, Qt.point(at.x, at.y));
+        picker.show(items, current, done, middle ? undefined : Qt.point(at.x, at.y));
     }
+    function ask(what) { question.question = what; question.open = true; }
+    // What can be done with something: [{ name, glyph, act }]
+    function menu(button, items) { choose(button, items, -1, i => items[i].act()); }
     function toast(text, glyph) { note.show(text, glyph); }
 
     Connections {
         target: root.shell
         function onFailed(text) { root.toast(text, "error"); }
         function onSearchAsked() { root.listed = true; side.find(); }
+        function onMoreAsked(page) { root.open(page); }
         function onSideAsked() { root.listed = true; side.focusList(); }
         function onPageChanged() {
             root.listed = false;
@@ -99,7 +107,7 @@ Item {
         Loader {
             id: holder
             anchors.fill: parent
-            sourceComponent: root.info.module === true ? modulePage : ({ quick: quickPage, displays: displaysPage, power: powerPage })[root.info.id] ?? groupPage
+            sourceComponent: root.info.module === true ? modulePage : ({ quick: quickPage, wifi: wifiPage, bluetooth: bluetoothPage, displays: displaysPage, power: powerPage, keyboard: keyboardPage, mouse: mousePage, tablet: tabletPage })[root.info.id] ?? groupPage
             transform: Translate { id: slide }
             ParallelAnimation {
                 id: turn
@@ -108,6 +116,11 @@ Item {
             }
         }
         Component { id: quickPage; QuickPage { app: root } }
+        Component { id: wifiPage; WifiPage { app: root } }
+        Component { id: bluetoothPage; BluetoothPage { app: root } }
+        Component { id: keyboardPage; KeyboardPage { app: root } }
+        Component { id: mousePage; MousePage { app: root } }
+        Component { id: tabletPage; TabletPage { app: root } }
         Component { id: displaysPage; DisplaysPage { app: root } }
         Component { id: powerPage; PowerPage { app: root } }
         Component { id: groupPage; GroupPage { app: root } }
@@ -117,6 +130,10 @@ Item {
 
     Toast { id: note; z: 30; lift: 24 }
     ChangesSheet { app: root }
+    AskSheet { id: question; app: root }
+    PasswordSheet { id: password; app: root }
+    ShareSheet { id: share; app: root }
+    PairSheet { id: pair; app: root }
     ConfirmSheet { id: confirm; app: root }
     Picker { id: picker; property Item from; onClosed: from?.forceActiveFocus() }
 

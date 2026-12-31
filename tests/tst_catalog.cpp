@@ -41,9 +41,9 @@ private Q_SLOTS:
         QCOMPARE(catalog.root(u"display"_s), u"input"_s);
         QCOMPARE(catalog.root(u"round"_s), Catalog::Other); // ends
         QStringList front;
-        for (qsizetype i = 0; i < 3; ++i)
+        for (qsizetype i = 0; i < 9; ++i)
             front << catalog.pages()[i].id;
-        QCOMPARE(front, QStringList({Catalog::Quick, Catalog::Displays, Catalog::Power}));
+        QCOMPARE(front, QStringList({u"quick"_s, u"wifi"_s, u"bluetooth"_s, u"displays"_s, u"power"_s, u"keyboard"_s, u"mouse"_s, u"tablet"_s, u"kcm_kscreen"_s}));
     }
     void platforms()
     {
@@ -74,7 +74,7 @@ private Q_SLOTS:
             {u"RESOLUTION", u"displays"}, {u"tela", u"displays"}, {u"pantalla", u"displays"}, // other words, also when another page has it in its name
             {u"resolução", u"displays"}, {u"resolucao", u"displays"}, {u"segunda tela", u"displays"}, {u"exibicao", u"kcm_kscreen"},
             {u"apresentação", u"kcm_splashscreen"}, {u"logout", u"kcm_smserver"}, {u"encerrar", u"kcm_smserver"}, {u"cerrar sesion", u"kcm_smserver"},
-            {u"papel de parede", u"quick"}, {u"modo escuro", u"quick"}, {u"modo oscuro", u"quick"}, {u"island", u"quick"}, {u"bateria", u"power"}, {u"sleep", u"power"}, {u"tapa", u"power"}, {u"luz noturna", u"displays"}, {u"  dark   mode ", u"quick"}};
+            {u"papel de parede", u"quick"}, {u"modo escuro", u"quick"}, {u"modo oscuro", u"quick"}, {u"island", u"quick"}, {u"wi-fi", u"wifi"}, {u"senha do wifi", u"wifi"}, {u"compartir wifi", u"wifi"}, {u"fone de ouvido", u"bluetooth"}, {u"abnt2", u"keyboard"}, {u"num lock", u"keyboard"}, {u"zurdo", u"mouse"}, {u"rolagem", u"mouse"}, {u"wacom", u"tablet"}, {u"bateria", u"power"}, {u"sleep", u"power"}, {u"tapa", u"power"}, {u"luz noturna", u"displays"}, {u"  dark   mode ", u"quick"}};
         for (const auto &[words, first] : all)
             QTest::newRow(QString::fromUtf16(words).toUtf8()) << QString::fromUtf16(words) << QString::fromUtf16(first);
     }
