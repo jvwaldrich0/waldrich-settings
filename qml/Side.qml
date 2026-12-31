@@ -9,8 +9,8 @@ Item {
     readonly property bool searching: search.trim() !== ""
     readonly property var found: searching ? app.shell.find(search) : []
     readonly property var groups: app.shell.groups
-    readonly property var quick: app.shell.about("quick")
-    readonly property var rows: searching ? found : [quick, { title: qsTr("Advanced") }, ...groups]
+    readonly property var front: ["quick", "displays", "power"].map(id => app.shell.about(id))
+    readonly property var rows: searching ? found : [...front, { title: qsTr("Advanced") }, ...groups]
     readonly property string here: app.info.root || app.info.id
 
     property bool keys: false // the keyboard is used: it shows where it is

@@ -13,7 +13,9 @@
 
 using namespace Qt::StringLiterals;
 
+class Power;
 class Quick;
+class Screens;
 
 // The window. What is of this app is QML that fills it; a module of Plasma is a widget, and lies over the place that
 // the QML keeps for it. The modules of today are QML inside of a widget, and the older ones widgets, so this takes both.
@@ -47,6 +49,8 @@ public:
     void cover(bool covered);
     const QImage &shot() const { return m_shot; }
     QQuickWidget *face() const { return m_face; }
+    Screens *screens() const { return m_screens; }
+    Power *power() const { return m_power; }
 
     Q_INVOKABLE void open(const QString &page); // asks first when there are changes
     Q_INVOKABLE void answer(const QString &what); // "apply", "discard" or "stay"
@@ -89,6 +93,10 @@ private:
     void load();
     void unload();
     void showModule(); // or not
+    void arrive(); // at a page of this app that needs something
+    void leave();
+    bool pending() const; // there is something that isn't in use yet
+    bool held() const; // nothing may leave the page now
     void askUse();
 
     static constexpr auto Closing = "\n"; // where to go after the question, when it is out of the window
@@ -105,4 +113,6 @@ private:
     int m_shots = 0;
     bool m_asking = false, m_covered = false, m_wantsKeys = false;
     Quick *m_quick;
+    Screens *m_screens;
+    Power *m_power;
 };

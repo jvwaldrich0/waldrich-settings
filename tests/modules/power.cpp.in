@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The part of the power module of Plasma that the page Power uses, @MODULE@. It writes to its settings what it was told.
+#include <KPluginFactory>
+#include <KQuickConfigModule>
+#include <QSettings>
+#include <QStandardItemModel>
+
+class Profile : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(bool dimDisplayWhenIdle MEMBER dim)
+    Q_PROPERTY(int dimDisplayIdleTimeoutSec MEMBER dimSeconds)
+    Q_PROPERTY(bool turnOffDisplayWhenIdle MEMBER off)
+    Q_PROPERTY(int turnOffDisplayIdleTimeoutSec MEMBER offSeconds)
+    Q_PROPERTY(uint autoSuspendAction MEMBER sleep)
+    Q_PROPERTY(int autoSuspendIdleTimeoutSec MEMBER sleepSeconds)
+    Q_PROPERTY(uint lidAction MEMBER lid)
+    Q_PROPERTY(uint powerButtonAction MEMBER button)
+
+public:
+    bool dim = true, off = true;
+    int dimSeconds = 300, offSeconds = 600, sleepSeconds = 900;
+    uint sleep = 1, lid = 1, button = 16;
+    QString text() const { return QStringLiteral("%1 %2 %3 %4 %5").arg(dim ? dimSeconds : 0).arg(off ? offSeconds : 0).arg(sleep ? sleepSeconds : 0).arg(lid).arg(button); }
+};
+
+class Settings : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(QObject *profileAC MEMBER ac)
+    Q_PROPERTY(QObject *profileBattery MEMBER battery)
+
+public:
+    Profile mains, own;
+    QObject *ac = &mains, *battery = &own;
+};
+
+class Outside : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(int chargeStartThreshold MEMBER start)
+    Q_PROPERTY(int chargeStopThreshold MEMBER stop)
+    Q_PROPERTY(int batteryConservationMode MEMBER conserve)
+
+public:
+    int start = 95, stop = 100, conserve = 0;
+};
+
+class Fake : public KQuickConfigModule
+{
+    Q_OBJECT
+    Q_PROPERTY(QObject *settings MEMBER settings)
+    Q_PROPERTY(QObject *externalServiceSettings MEMBER outside)
+    Q_PROPERTY(bool supportsBatteryProfiles READ laptop CONSTANT)
+    Q_PROPERTY(bool isLidPresent READ laptop CONSTANT)
+    Q_PROPERTY(bool isPowerButtonPresent READ laptop CONSTANT)
+    Q_PROPERTY(bool isChargeStopThresholdSupported READ laptop CONSTANT)
+    Q_PROPERTY(bool isChargeStartThresholdSupported READ laptop CONSTANT)
+    Q_PROPERTY(bool isBatteryConservationModeSupported READ laptop CONSTANT)
+    Q_PROPERTY(bool powerManagementServiceRegistered READ runs NOTIFY runsChanged)
+    Q_PROPERTY(QString powerManagementServiceErrorReason MEMBER reason CONSTANT)
+    Q_PROPERTY(QObject *autoSuspendActionModel MEMBER actions CONSTANT)
+    Q_PROPERTY(QObject *lidActionModel MEMBER actions CONSTANT)
+    Q_PROPERTY(QObject *powerButtonActionModel MEMBER actions CONSTANT)
+
+public:
+    Fake(QObject *parent, const KPluginMetaData &data)
+        : KQuickConfigModule(parent, data)
+    {
+        m_model.setItemRoleNames({{Qt::DisplayRole, "name"}, {Qt::UserRole, "value"}});
+        for (const auto &[value, name] : {std::pair(0, "Do nothing"), {1, "Sleep"}, {2, "Hibernate"}, {8, "Shut down"}}) {
+            auto *item = new QStandardItem(QString::fromLatin1(name));
+            item->setData(value, Qt::UserRole);
+            m_model.appendRow(item);
+        }
+    }
+    bool laptop() const { return !qEnvironmentVariableIsSet("FAKE_DESKTOP"); }
+    bool runs() const { return !qEnvironmentVariableIsSet("FAKE_STOPPED"); }
+    void load() override { m_outside.stop = QSettings().value(QStringLiteral("stop"), 100).toInt(); }
+    void save() override
+    {
+        QSettings kept;
+        kept.setValue(QStringLiteral("AC"), m_settings.mains.text());
+        kept.setValue(QStringLiteral("Battery"), m_settings.own.text());
+        if (qEnvironmentVariableIsSet("FAKE_REFUSES")) // the password was wrong
+            return;
+        kept.setValue(QStringLiteral("start"), m_outside.start);
+        kept.setValue(QStringLiteral("stop"), m_outside.stop);
+    }
+
+Q_SIGNALS:
+    void runsChanged();
+
+private:
+    Settings m_settings;
+    Outside m_outside;
+    QStandardItemModel m_model;
+    QObject *settings = &m_settings, *outside = &m_outside, *actions = &m_model;
+    QString reason = QStringLiteral("It doesn't run.");
+};
+
+K_PLUGIN_CLASS_WITH_JSON(Fake, "@MODULE@.json")
+
+#include "@MODULE@.moc"

@@ -12,20 +12,8 @@ Item {
 
     readonly property var everyday: {
         app.shell.groups; // again when a module says it is of use
-        return ["kcm_kscreen", "kcm_pulseaudio", "kcm_networkmanagement", "kcm_bluetooth", "kcm_powerdevilprofilesconfig", "kcm_keyboard", "kcm_notifications", "kcm_users", "kcm_updates"].map(id => app.shell.about(id)).filter(p => p.useful);
+        return ["kcm_pulseaudio", "kcm_networkmanagement", "kcm_bluetooth", "kcm_keyboard", "kcm_notifications", "kcm_users", "kcm_updates", "kcm_componentchooser", "kcm_printer_manager"].map(id => app.shell.about(id)).filter(p => p.useful);
     }
-
-    component Title: Text { color: Theme.dim; topPadding: 8; font.pixelSize: Theme.px(12); font.weight: Font.DemiBold; Accessible.role: Accessible.Heading; Accessible.name: text }
-    component Group: Rectangle {
-        default property alias content: inside.data
-        width: parent.width
-        height: inside.height + 32
-        radius: 18
-        color: Theme.card
-        border.color: Theme.edge
-        Column { id: inside; x: 16; y: 16; width: parent.width - 32; spacing: 14 }
-    }
-    component Words: Text { wrapMode: Text.Wrap; lineHeight: 1.12; color: Theme.dim; font.pixelSize: Theme.px(12) }
 
     component Mode: Rectangle { // light or dark, as a small window
         id: mode
@@ -191,8 +179,8 @@ Item {
             width: body.width - 14
             spacing: 10
 
-            Title { topPadding: 0; text: qsTr("Colors") }
-            Group {
+            Heading { topPadding: 0; text: qsTr("Colors") }
+            Card {
                 Grid {
                     id: modes
                     width: parent.width
@@ -229,8 +217,8 @@ Item {
                 }
             }
 
-            Title { visible: papers.visible; text: qsTr("Wallpaper") }
-            Group {
+            Heading { visible: papers.visible; text: qsTr("Wallpaper") }
+            Card {
                 id: papers
                 visible: page.quick.hasDesktop
                 Grid {
@@ -267,15 +255,15 @@ Item {
                 }
             }
 
-            Title { visible: ways.visible; text: qsTr("Bar and dock") }
-            Group {
+            Heading { visible: ways.visible; text: qsTr("Bar and dock") }
+            Card {
                 id: ways
                 visible: page.quick.hasBar || page.quick.hasDock
                 Way { visible: page.quick.hasBar; name: qsTr("Bar"); about: runs ? qsTr("What the island at the top shows, and how") : qsTr("It isn't running."); runs: page.quick.barRuns; onClicked: page.quick.openBar() }
                 Way { visible: page.quick.hasDock; name: qsTr("Dock"); about: runs ? qsTr("Its layouts, and how it behaves") : qsTr("It isn't running."); runs: page.quick.dockRuns; icon: "waldrichdock"; onClicked: page.quick.openDock() }
             }
 
-            Title { visible: page.everyday.length > 0; text: qsTr("More for every day") }
+            Heading { visible: page.everyday.length > 0; text: qsTr("More for every day") }
             PageGrid { width: parent.width; brief: true; app: page.app; pages: page.everyday }
         }
     }

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "finder.h"
+#include "keeper.h"
 #include "shell.h"
 
 #include <KIconTheme>
@@ -73,6 +74,8 @@ int main(int argc, char *argv[])
 {
     if (argc == 2 && !qstrcmp(argv[1], "--service"))
         return serve(argc, argv);
+    if (argc >= 2 && !qstrcmp(argv[1], "--screens"))
+        return Keeper::run(argc, argv);
 
     const QString token = qEnvironmentVariable("XDG_ACTIVATION_TOKEN", qEnvironmentVariable("DESKTOP_STARTUP_ID"));
     QCoreApplication::setAttribute(Qt::AA_ShareOpenGLContexts); // the window and the modules draw into the same one

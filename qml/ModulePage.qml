@@ -48,23 +48,18 @@ Item {
             PillButton { visible: page.app.shell.canOwnWindow(); anchors.horizontalCenter: parent.horizontalCenter; primary: true; glyph: "open-in-new"; text: qsTr("Open in a window of its own"); onClicked: page.app.shell.ownWindow(page.app.info.id) }
         }
     }
-    Item {
+    Foot {
         id: foot
+        app: page.app
         visible: page.acts
-        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-        height: Theme.px(54)
-        Rectangle { width: parent.width - 1; height: 1; color: Theme.line }
-        Row {
-            anchors { left: parent.left; leftMargin: page.app.compact ? 16 : 22; verticalCenter: parent.verticalCenter }
-            spacing: 8
-            PillButton { visible: page.module?.canDefault ?? false; enabled: page.still && !page.module.standard; text: qsTr("Defaults"); onClicked: page.module.defaults() }
-        }
-        Row {
-            visible: page.module?.canApply ?? false
-            anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
-            spacing: 8
-            PillButton { enabled: page.still && page.module.changed; text: qsTr("Reset"); onClicked: page.module.reset() }
-            PillButton { primary: true; enabled: page.still && page.module.changed; glyph: page.module?.admin ? "shield" : ""; text: qsTr("Apply"); onClicked: page.module.apply() }
-        }
+        still: page.still
+        changed: page.module?.changed ?? false
+        standard: page.module?.standard ?? true
+        canApply: page.module?.canApply ?? false
+        canDefault: page.module?.canDefault ?? false
+        admin: page.module?.admin ?? false
+        onApply: page.module.apply()
+        onReset: page.module.reset()
+        onDefaults: page.module.defaults()
     }
 }

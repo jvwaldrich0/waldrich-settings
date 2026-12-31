@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Opens every module of Plasma there is in the real window, one after the other, and says how that went. Nothing is
 // changed or applied. It isn't one of the tests, because it depends on what is installed. In a session of its own:
-//   WALDRICH_SANDBOX=1 sweep FOLDER [module...]     pictures go to FOLDER
+//   WALDRICH_SANDBOX=1 sweep FOLDER [page...]     pictures go to FOLDER; without a page, all modules
+// SWEEP_SCREENS is a program that stands in for the one that knows the screens, SWEEP_SIZE the size of the window.
+#include "screens.h"
 #include "shell.h"
 
 #include <KIconTheme>
@@ -29,13 +31,23 @@ int main(int argc, char *argv[])
     qInstallMessageHandler(hear);
     const QDir out(app.arguments().at(1));
     const QStringList only = app.arguments().sliced(2);
+    Screens::program = qEnvironmentVariable("SWEEP_SCREENS");
     Shell shell({});
+    if (const QStringList size = qEnvironmentVariable("SWEEP_SIZE").split(u'x'); size.size() == 2)
+        shell.resize(size[0].toInt(), size[1].toInt());
     shell.show();
     QTest::qWait(1500);
     const Catalog catalog(app.platformName() == "xcb"_L1 ? u"xcb"_s : u"wayland"_s);
     for (const Page &page : catalog.pages()) {
-        if (!page.module.isValid() || (!only.isEmpty() && !only.contains(page.id)))
+        if (only.isEmpty() ? !page.module.isValid() : !only.contains(page.id))
             continue;
+        if (!page.module.isValid()) { // of this app
+            shell.open(page.id);
+            QTest::qWait(1500);
+            shell.grab().save(out.filePath(page.id + u".png"_s));
+            std::printf("%s\n", qPrintable(page.id));
+            continue;
+        }
         std::printf("%-32s ", qPrintable(page.id));
         std::fflush(stdout); // which one it was, if it crashes
         said.clear();

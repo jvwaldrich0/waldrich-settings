@@ -51,7 +51,7 @@ public:
 
     static QString platform(); // from the environment, for a program without a screen
     static QString fold(const QString &text); // without accents and capitals
-    static const QString Quick, Other;
+    static const QString Quick, Displays, Power, Other;
 
 private:
     void readGroups();

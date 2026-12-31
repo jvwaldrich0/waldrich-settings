@@ -5,6 +5,9 @@ Item {
     id: root
     required property var shell // Shell, the window
     required property var quick // Quick
+    required property var screens // Screens
+    required property var power // Power
+    readonly property bool covered: asking || confirm.open || picker.open // something lies over the pages
     readonly property var info: shell.info
     readonly property bool compact: width < Theme.px(720) // the list, or the page
     property bool listed: true // in the compact one: which of the two
@@ -19,6 +22,12 @@ Item {
         listed = false;
         side.search = "";
         shell.open(id);
+    }
+    // A list to choose from, below the button that opens it
+    function choose(button, items, current, done) {
+        const at = button.mapToItem(root, 0, button.height + 4);
+        picker.from = button;
+        picker.show(items, current, done, Qt.point(at.x, at.y));
     }
     function toast(text, glyph) { note.show(text, glyph); }
 
@@ -67,7 +76,7 @@ Item {
     Side {
         id: side
         app: root
-        enabled: !root.asking
+        enabled: !root.covered
         visible: !root.compact || root.listed
         anchors { left: parent.left; top: parent.top; bottom: parent.bottom; topMargin: Theme.px(46); bottomMargin: 1 }
         width: root.compact ? parent.width : root.sideWidth - 1
@@ -76,7 +85,7 @@ Item {
     Item {
         id: main
         visible: !root.compact || !root.listed
-        enabled: !root.asking
+        enabled: !root.covered
         anchors { fill: parent; leftMargin: root.sideWidth }
         Rectangle { // a module is painted in this color, up to its edges
             visible: root.info.module === true
@@ -90,7 +99,7 @@ Item {
         Loader {
             id: holder
             anchors.fill: parent
-            sourceComponent: root.info.module === true ? modulePage : root.info.id === "quick" ? quickPage : groupPage
+            sourceComponent: root.info.module === true ? modulePage : ({ quick: quickPage, displays: displaysPage, power: powerPage })[root.info.id] ?? groupPage
             transform: Translate { id: slide }
             ParallelAnimation {
                 id: turn
@@ -99,6 +108,8 @@ Item {
             }
         }
         Component { id: quickPage; QuickPage { app: root } }
+        Component { id: displaysPage; DisplaysPage { app: root } }
+        Component { id: powerPage; PowerPage { app: root } }
         Component { id: groupPage; GroupPage { app: root } }
         Component { id: modulePage; ModulePage { app: root } }
     }
@@ -106,6 +117,8 @@ Item {
 
     Toast { id: note; z: 30; lift: 24 }
     ChangesSheet { app: root }
+    ConfirmSheet { id: confirm; app: root }
+    Picker { id: picker; property Item from; onClosed: from?.forceActiveFocus() }
 
     Repeater { // the edges resize the window
         model: root.shell.filled ? [] : [Qt.TopEdge, Qt.BottomEdge, Qt.LeftEdge, Qt.RightEdge, Qt.TopEdge | Qt.LeftEdge, Qt.TopEdge | Qt.RightEdge, Qt.BottomEdge | Qt.LeftEdge, Qt.BottomEdge | Qt.RightEdge]
