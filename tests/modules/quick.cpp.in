@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// An invented module made of QML, @MODULE@
+#include <KPluginFactory>
+#include <KQuickConfigModule>
+
+class Fake : public KQuickConfigModule
+{
+    Q_OBJECT
+
+public:
+    Fake(QObject *parent, const KPluginMetaData &data)
+        : KQuickConfigModule(parent, data)
+    {
+        setButtons(Apply);
+    }
+    Q_INVOKABLE void change() { setNeedsSave(true); }
+};
+
+K_PLUGIN_CLASS_WITH_JSON(Fake, "@MODULE@.json")
+
+#include "@MODULE@.moc"

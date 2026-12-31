@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+GenericName=System settings
+GenericName[es]=Ajustes del sistema
+GenericName[pt]=Configurações do sistema
+Comment=Everything that can be set on this computer: colors, wallpaper, screens, sound, network and more
+Comment[es]=Todo lo que se puede ajustar en este equipo: colores, fondo, pantallas, sonido, red y más
+Comment[pt]=Tudo o que pode ser configurado neste computador: cores, papel de parede, telas, som, rede e mais
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/waldrich-settings
+Icon=@APP_ID@
+Terminal=false
+StartupNotify=true
+SingleMainWindow=true
+StartupWMClass=waldrich-settings
+Categories=Qt;KDE;Settings;
+Keywords=preferences;control panel;system;waldrich;configurações;ajustes;preferências;painel de controle;sistema;preferencias;panel de control;

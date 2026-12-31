@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=@APP_ID@.Search
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/waldrich-settings --service

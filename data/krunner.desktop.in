@@ -1,0 +1,15 @@
+# The pages in the search of the desktop: https://github.com/jvwaldrich0/waldrich/blob/main/docs/protocol.md
+[Desktop Entry]
+Type=Service
+Name=Settings
+Comment=The pages of Settings, by name and by what they contain
+Comment[es]=Las páginas de Ajustes, por su nombre y por lo que contienen
+Comment[pt]=As páginas de Configurações, pelo nome e pelo que contêm
+Icon=@APP_ID@
+X-KDE-PluginInfo-Name=@APP_ID@
+X-KDE-PluginInfo-EnabledByDefault=true
+X-Plasma-API=DBus
+X-Plasma-DBusRunner-Service=@APP_ID@.Search
+X-Plasma-DBusRunner-Path=/runner
+X-Plasma-Request-Actions-Once=true
+X-Plasma-Runner-Min-Letter-Count=2
