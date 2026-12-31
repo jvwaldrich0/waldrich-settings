@@ -54,8 +54,8 @@ private Q_SLOTS:
         QVERIFY(find(u"monitor"_s));
         QVERIFY(model.rowCount() >= 1);
         const auto best = model.getQueryMatch(model.index(0, 0));
-        QCOMPARE(best.text(), u"Display Configuration"_s);
-        QCOMPARE(best.subtext(), u"Input & Output › Display"_s);
+        QCOMPARE(best.text(), u"Displays"_s);
+        QVERIFY(!best.subtext().isEmpty());
         QCOMPARE(best.matchCategory(), u"Settings"_s);
         QCOMPARE(best.iconName(), App);
         QVERIFY(there(Search));
@@ -64,7 +64,9 @@ private Q_SLOTS:
     }
     void words()
     {
-        QCOMPARE(std::get<0>(match(u"tela"_s).value(0)), u"kcm_kscreen"_s);
+        QCOMPARE(std::get<0>(match(u"tela"_s).value(0)), u"displays"_s);
+        QCOMPARE(std::get<0>(match(u"display conf"_s).value(0)), u"kcm_kscreen"_s);
+        QCOMPARE(std::get<5>(match(u"display conf"_s).value(0)).value(u"subtext"_s).toString(), u"Input & Output › Display"_s);
         const auto all = match(u"modo escuro"_s); // the modules of this computer are here too
         QVERIFY(all.size() <= 5 && std::ranges::any_of(all, [](const RemoteMatch &one) { return std::get<0>(one) == "quick"_L1; }));
         QCOMPARE(std::get<3>(match(u"display"_s).value(0)), 50);

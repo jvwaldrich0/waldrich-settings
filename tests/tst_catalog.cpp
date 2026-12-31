@@ -40,7 +40,10 @@ private Q_SLOTS:
         QCOMPARE(catalog.path(*catalog.page(u"kcm_smserver"_s)), u"System › Session"_s);
         QCOMPARE(catalog.root(u"display"_s), u"input"_s);
         QCOMPARE(catalog.root(u"round"_s), Catalog::Other); // ends
-        QCOMPARE(catalog.pages().first().id, Catalog::Quick);
+        QStringList front;
+        for (qsizetype i = 0; i < 3; ++i)
+            front << catalog.pages()[i].id;
+        QCOMPARE(front, QStringList({Catalog::Quick, Catalog::Displays, Catalog::Power}));
     }
     void platforms()
     {
@@ -58,6 +61,7 @@ private Q_SLOTS:
             QCOMPARE(catalog.resolve(name), u"kcm_kscreen"_s);
         QCOMPARE(catalog.resolve(u"input"_s), u"input"_s);
         QCOMPARE(catalog.resolve(u"quick"_s), u"quick"_s);
+        QCOMPARE(catalog.resolve(u"power"_s), u"power"_s);
         for (const QString &name : {u"display"_s, u"empty"_s, u"../x"_s, QString()}) // parts of a group have no page
             QCOMPARE(catalog.resolve(name), QString());
     }
@@ -66,11 +70,11 @@ private Q_SLOTS:
         QTest::addColumn<QString>("words");
         QTest::addColumn<QString>("first");
         const std::pair<const char16_t *, const char16_t *> all[] = {
-            {u"Display Configuration", u"kcm_kscreen"}, {u"disp", u"kcm_kscreen"}, {u"config disp", u"kcm_kscreen"}, {u"monitor", u"kcm_kscreen"}, // names and what it contains
-            {u"RESOLUTION", u"kcm_kscreen"}, {u"tela", u"kcm_kscreen"}, {u"pantalla", u"kcm_kscreen"}, // other words, also when another page has it in its name
-            {u"resolução", u"kcm_kscreen"}, {u"resolucao", u"kcm_kscreen"}, {u"segunda tela", u"kcm_kscreen"}, {u"exibicao", u"kcm_kscreen"},
+            {u"Display Configuration", u"kcm_kscreen"}, {u"disp", u"displays"}, {u"config disp", u"kcm_kscreen"}, {u"monitor", u"displays"}, // names and what it contains
+            {u"RESOLUTION", u"displays"}, {u"tela", u"displays"}, {u"pantalla", u"displays"}, // other words, also when another page has it in its name
+            {u"resolução", u"displays"}, {u"resolucao", u"displays"}, {u"segunda tela", u"displays"}, {u"exibicao", u"kcm_kscreen"},
             {u"apresentação", u"kcm_splashscreen"}, {u"logout", u"kcm_smserver"}, {u"encerrar", u"kcm_smserver"}, {u"cerrar sesion", u"kcm_smserver"},
-            {u"papel de parede", u"quick"}, {u"modo escuro", u"quick"}, {u"modo oscuro", u"quick"}, {u"island", u"quick"}, {u"  dark   mode ", u"quick"}};
+            {u"papel de parede", u"quick"}, {u"modo escuro", u"quick"}, {u"modo oscuro", u"quick"}, {u"island", u"quick"}, {u"bateria", u"power"}, {u"sleep", u"power"}, {u"tapa", u"power"}, {u"luz noturna", u"displays"}, {u"  dark   mode ", u"quick"}};
         for (const auto &[words, first] : all)
             QTest::newRow(QString::fromUtf16(words).toUtf8()) << QString::fromUtf16(words) << QString::fromUtf16(first);
     }

@@ -14,7 +14,7 @@
 
 using namespace Qt::StringLiterals;
 
-const QString Catalog::Quick = u"quick"_s, Catalog::Other = u"other"_s;
+const QString Catalog::Quick = u"quick"_s, Catalog::Displays = u"displays"_s, Catalog::Power = u"power"_s, Catalog::Other = u"other"_s;
 
 namespace
 {
@@ -67,7 +67,10 @@ QString Catalog::platform()
 Catalog::Catalog(const QString &platform)
 {
     Page quick{.id = Quick, .name = tr("Quick"), .about = tr("Light and dark, accent color, wallpaper, bar and dock"), .icon = u"lu.waldrich.Settings"_s, .group = {}, .weight = 0};
-    m_pages << quick;
+    // in front, for every day; the modules with everything stay in their group
+    const Page displays{.id = Displays, .name = tr("Displays"), .about = tr("Arrange the screens, resolution, scale, rotation, night light"), .icon = u"preferences-desktop-display-randr"_s, .group = {}, .weight = 0};
+    const Page power{.id = Power, .name = tr("Power"), .about = tr("Power profile, screen off, sleep, lid, battery"), .icon = u"preferences-system-power-management"_s, .group = {}, .weight = 0};
+    m_pages << quick << displays << power;
     readGroups();
     readModules(platform);
     for (Page &page : m_pages) {
@@ -142,7 +145,8 @@ void Catalog::readModules(const QString &platform)
             m_pages << page;
         }
     }
-    std::stable_sort(m_pages.begin() + 1, m_pages.end(), [](const Page &a, const Page &b) { return a.weight != b.weight ? a.weight < b.weight : a.name.localeAwareCompare(b.name) < 0; });
+    const auto ours = std::ranges::find_if(m_pages, [](const Page &page) { return page.module.isValid(); });
+    std::stable_sort(ours, m_pages.end(), [](const Page &a, const Page &b) { return a.weight != b.weight ? a.weight < b.weight : a.name.localeAwareCompare(b.name) < 0; });
 }
 
 const Page *Catalog::page(const QString &id) const

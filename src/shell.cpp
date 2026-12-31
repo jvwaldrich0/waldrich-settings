@@ -2,7 +2,9 @@
 #include "shell.h"
 #include "icons.h"
 #include "launch.h"
+#include "power.h"
 #include "quick.h"
+#include "screens.h"
 
 #include <KCModuleData>
 #include <KPluginFactory>
@@ -46,6 +48,8 @@ Shell::Shell(const QString &page, QWidget *parent)
     , m_place(new QWidget(this))
     , m_scroll(new QScrollArea(m_place))
     , m_quick(new Quick(this))
+    , m_screens(new Screens(this))
+    , m_power(new Power(this))
 {
     setAttribute(Qt::WA_TranslucentBackground);
     const QSize room = screen()->availableSize();
@@ -63,8 +67,15 @@ Shell::Shell(const QString &page, QWidget *parent)
     m_face->engine()->addImageProvider(u"theme"_s, new Icons);
     m_face->engine()->addImageProvider(u"small"_s, new Thumbnails);
     m_face->engine()->addImageProvider(u"shot"_s, new Shots(this));
-    m_face->setInitialProperties({{u"shell"_s, QVariant::fromValue(this)}, {u"quick"_s, QVariant::fromValue(m_quick)}});
+    m_face->setInitialProperties({{u"shell"_s, QVariant::fromValue(this)}, {u"quick"_s, QVariant::fromValue(m_quick)}, {u"screens"_s, QVariant::fromValue(m_screens)}, {u"power"_s, QVariant::fromValue(m_power)}});
     connect(m_quick, &Quick::failed, this, &Shell::failed);
+    connect(m_screens, &Screens::failed, this, &Shell::failed);
+    connect(m_power, &Power::failed, this, &Shell::failed);
+    // the page is left once the new screens are confirmed; when they go back, it stays
+    connect(m_screens, &Screens::settled, this, [this](bool kept) {
+        if (const QString next = std::exchange(m_next, {}); kept && !next.isEmpty())
+            go(next);
+    });
 
     // as widgets, so that they work with the keyboard in a module too. One that a module has as well comes by turns
     const auto keys = [this](const QList<QKeySequence> &all, auto act) {
@@ -211,10 +222,10 @@ void Shell::back()
 // Everything that leaves a page comes through here
 void Shell::go(const QString &next)
 {
-    if (m_module && m_module->busy())
+    if (held())
         return;
-    if (m_module && m_module->changed()) {
-        m_shot = m_place->grab().toImage();
+    if (pending()) {
+        m_shot = m_module ? m_place->grab().toImage() : QImage();
         ++m_shots;
         m_next = next;
         m_asking = true;
@@ -238,8 +249,24 @@ void Shell::go(const QString &next)
 
 void Shell::answer(const QString &what)
 {
-    if (!m_asking || m_module->busy())
+    if (!m_asking || held())
         return;
+    if (!m_module) { // the screens
+        m_asking = false;
+        const bool wanted = what == "apply"_L1;
+        if (!wanted) {
+            const QString next = std::exchange(m_next, {});
+            if (what == "discard"_L1)
+                m_screens->reset();
+            Q_EMIT askingChanged();
+            if (what == "discard"_L1)
+                go(next);
+            return;
+        }
+        m_screens->apply(); // goes on when it is settled
+        Q_EMIT askingChanged();
+        return;
+    }
     if (what == "apply"_L1)
         m_module->apply();
     const bool stay = what == "stay"_L1 || (what == "apply"_L1 && m_module->changed()); // it couldn't be applied
@@ -263,8 +290,10 @@ void Shell::answer(const QString &what)
 void Shell::load()
 {
     const Page *one = m_catalog.page(m_page);
-    if (!one || !one->module.isValid())
+    if (!one || !one->module.isValid()) {
+        arrive();
         return;
+    }
     // The first look at a module takes a moment: its name is there before
     QTimer::singleShot(30, this, [this, id = m_page] {
         const Page *page = m_catalog.page(id);
@@ -288,9 +317,43 @@ void Shell::load()
 
 void Shell::unload()
 {
+    leave();
     const auto old = std::move(m_module);
     showModule();
     m_scroll->takeWidget();
+}
+
+void Shell::arrive()
+{
+    if (m_page == Catalog::Displays)
+        m_screens->watch(true);
+    if (m_page != Catalog::Power)
+        return;
+    // like a module: the page is there before
+    QTimer::singleShot(30, this, [this] {
+        if (m_page != Catalog::Power)
+            return;
+        if (!m_engine)
+            m_engine = std::make_shared<QQmlEngine>();
+        const Page *page = m_catalog.page(u"kcm_powerdevilprofilesconfig"_s);
+        m_power->watch(page ? page->module : KPluginMetaData(), m_engine);
+    });
+}
+
+void Shell::leave()
+{
+    m_screens->watch(false);
+    m_power->rest();
+}
+
+bool Shell::pending() const
+{
+    return (m_module && m_module->changed()) || m_screens->changed();
+}
+
+bool Shell::held() const
+{
+    return (m_module && m_module->busy()) || m_screens->busy() || m_screens->asking() || m_power->busy();
 }
 
 // The module lies over the QML: what is to be seen over it needs it away.
@@ -380,7 +443,8 @@ void Shell::come(const QString &page, const QString &token)
 
 void Shell::closeEvent(QCloseEvent *event)
 {
-    if (m_module && (m_module->changed() || m_module->busy())) {
+    // Closing while the new screens wait for a yes is a no: they go back by themselves
+    if (!m_screens->asking() && (pending() || held())) {
         event->ignore();
         if (!m_asking)
             go(QLatin1StringView(Closing));

@@ -11,6 +11,12 @@ static constexpr struct {
     {u"quick", u"theme,appearance,dark mode,light mode,night,accent,color,background,wallpaper,bar,dock,island,panel,taskbar,waldrich,"
                "rápido,tema,aparência,modo escuro,modo claro,cor de destaque,cores,papel de parede,plano de fundo,barra,doca,ilha,painel,"
                "apariencia,modo oscuro,color de acento,colores,fondo de pantalla,isla,muelle"},
+    {u"displays", u"display,screen,screens,monitor,monitors,external monitor,second screen,projector,tv,resolution,scale,refresh rate,hertz,rotate,mirror,main screen,hdr,vrr,color profile,icc,night light,blue light,"
+                  "tela,telas,monitor externo,segunda tela,projetor,resolução,escala,taxa de atualização,girar a tela,espelhar,tela principal,perfil de cor,luz noturna,luz azul,"
+                  "pantalla,pantallas,segunda pantalla,proyector,resolución,frecuencia,girar la pantalla,duplicar la pantalla,pantalla principal,perfil de color,luz nocturna"},
+    {u"power", u"energy,battery,battery health,sleep,suspend,screen off,lid,power button,power profile,performance,power saver,charge limit,plugged in,"
+               "energia,bateria,saúde da bateria,economia de energia,suspender,dormir,apagar a tela,desligar a tela,tampa,botão de desligar,desempenho,limite de carga,tomada,"
+               "energía,batería,salud de la batería,ahorro de energía,apagar la pantalla,tapa,botón de encendido,rendimiento,límite de carga,enchufado"},
     {u"kcm_wallpaper", u"desktop picture,papel de parede,plano de fundo,imagem de fundo,fondo de pantalla,imagen de fondo"},
     {u"kcm_colors", u"cores,cor de destaque,modo escuro,modo claro,colores,color de acento,modo oscuro"},
     {u"kcm_kscreen", u"external monitor,projector,resolution,refresh rate,tela,monitor externo,projetor,resolução,escala,taxa de atualização,segunda tela,girar a tela,"
